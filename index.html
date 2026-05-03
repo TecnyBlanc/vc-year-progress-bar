@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Year Progress</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: system-ui, sans-serif;
+        background: #0d0d0d;
+        color: #e0e0e0;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem 1rem;
+      }
+      .container {
+        width: 100%;
+        max-width: 680px;
+      }
+      .year-label {
+        font-size: clamp(2.5rem, 8vw, 5rem);
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        color: #fff;
+        text-align: center;
+        line-height: 1;
+      }
+      .progress-wrap {
+        margin: 1.5rem 0;
+        background: #1e1e1e;
+        border-radius: 999px;
+        height: 18px;
+        overflow: hidden;
+        border: 1px solid #2a2a2a;
+      }
+      .progress-bar {
+        height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #4ade80, #22d3ee);
+        transition: width 1s linear;
+        min-width: 2px;
+      }
+      .clock {
+        text-align: center;
+        font-size: clamp(0.85rem, 2.5vw, 1rem);
+        color: #888;
+        margin-bottom: 1.5rem;
+        letter-spacing: 0.08em;
+      }
+      .stats {
+        background: #111;
+        border: 1px solid #222;
+        border-radius: 12px;
+        padding: 1.25rem 1.5rem;
+        margin-bottom: 1.5rem;
+        font-size: clamp(0.85rem, 2.5vw, 1rem);
+        line-height: 2;
+        color: #ccc;
+      }
+      .modes {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
+      }
+      .mode-btn {
+        flex: 1;
+        padding: 0.6rem 1rem;
+        border: 1px solid #333;
+        background: #111;
+        color: #aaa;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 0.85rem;
+        transition: all 0.2s;
+        min-width: 120px;
+        text-align: center;
+      }
+      .mode-btn.active {
+        background: #1a2a1a;
+        border-color: #4ade80;
+        color: #4ade80;
+      }
+      .toggle-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 1.5rem;
+      }
+      .toggle-label {
+        font-size: 0.8rem;
+        color: #666;
+        letter-spacing: 0.06em;
+      }
+      .toggle {
+        position: relative;
+        width: 40px;
+        height: 22px;
+        flex-shrink: 0;
+      }
+      .toggle input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+      }
+      .slider {
+        position: absolute;
+        inset: 0;
+        background: #2a2a2a;
+        border-radius: 999px;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+      .slider:before {
+        content: "";
+        position: absolute;
+        width: 16px;
+        height: 16px;
+        left: 3px;
+        top: 3px;
+        background: #666;
+        border-radius: 50%;
+        transition: 0.2s;
+      }
+      input:checked + .slider {
+        background: #1a3a1a;
+      }
+      input:checked + .slider:before {
+        transform: translateX(18px);
+        background: #4ade80;
+      }
+      .custom-panel {
+        background: #111;
+        border: 1px solid #222;
+        border-radius: 12px;
+        padding: 1.25rem 1.5rem;
+        margin-bottom: 1.5rem;
+      }
+      .custom-panel h3 {
+        font-size: 0.8rem;
+        color: #666;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        margin-bottom: 1rem;
+      }
+      .input-row {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 0.75rem;
+      }
+      .input-group {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        flex: 1;
+        min-width: 160px;
+      }
+      .input-group label {
+        font-size: 0.75rem;
+        color: #666;
+        letter-spacing: 0.06em;
+      }
+      .input-group input {
+        background: #1a1a1a;
+        border: 1px solid #2a2a2a;
+        color: #e0e0e0;
+        border-radius: 6px;
+        padding: 0.5rem 0.75rem;
+        font-size: 0.9rem;
+        width: 100%;
+        outline: none;
+      }
+      .input-group input:focus {
+        border-color: #4ade80;
+      }
+      .holiday-row {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 0.75rem;
+      }
+      .holiday-btn {
+        padding: 0.35rem 0.75rem;
+        border: 1px solid #2a2a2a;
+        background: #1a1a1a;
+        color: #aaa;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 0.78rem;
+        transition: all 0.15s;
+      }
+      .holiday-btn:hover {
+        border-color: #4ade80;
+        color: #4ade80;
+      }
+      .apply-btn {
+        padding: 0.55rem 1.25rem;
+        background: #4ade80;
+        color: #0d0d0d;
+        border: none;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: opacity 0.2s;
+      }
+      .apply-btn:hover {
+        opacity: 0.85;
+      }
+      .custom-stats {
+        margin-top: 1rem;
+        border-top: 1px solid #222;
+        padding-top: 1rem;
+        font-size: 0.85rem;
+        color: #aaa;
+        line-height: 2;
+      }
+      .custom-stats span {
+        color: #4ade80;
+        font-weight: 600;
+      }
+      .label-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.75rem;
+        color: #555;
+        margin-top: 0.4rem;
+      }
+      .section-title {
+        font-size: 1.2rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #555;
+        text-align: center;
+        margin-bottom: 0.5rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="section-title" id="mode-label">2026 PROGRESS TRACKER</div>
+      <div class="year-label" id="year-display">2026</div>
+      <div class="progress-wrap">
+        <div class="progress-bar" id="progress-bar" style="width: 0%"></div>
+      </div>
+      <div class="label-row">
+        <span>JAN 1</span><span id="pct-label">0%</span><span>DEC 31</span>
+      </div>
+
+      <div class="clock" id="clock">—</div>
+      <div class="stats" id="stats-box">—</div>
+
+      <div class="modes">
+        <div
+          class="mode-btn active"
+          id="btn-normal"
+          onclick="setMode('normal')"
+        >
+          MODE 1 — Normal mode
+        </div>
+        <div class="mode-btn" id="btn-custom" onclick="setMode('custom')">
+          MODE 2 — Custom date range
+        </div>
+      </div>
+
+      <div class="toggle-row">
+        <span class="toggle-label">WORKING DAYS INCLUDE SATURDAY</span>
+        <label class="toggle">
+          <input type="checkbox" id="sat-toggle" onchange="tick()" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="custom-panel" id="custom-panel" style="display: none">
+        <h3>Custom Range</h3>
+        <div class="holiday-row" id="holidays"></div>
+        <div class="input-row">
+          <div class="input-group" style="flex: 2; min-width: 200px">
+            <label>NAME</label>
+            <input type="text" id="name-input" placeholder="e.g. Tết Holiday" />
+          </div>
+        </div>
+        <div class="input-row">
+          <div class="input-group">
+            <label>START DATE</label>
+            <input type="date" id="start-input" />
+          </div>
+          <div class="input-group">
+            <label>END DATE</label>
+            <input type="date" id="end-input" />
+          </div>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap">
+          <button class="apply-btn" onclick="applyCustom()">Apply</button>
+          <button
+            class="apply-btn"
+            style="
+              background: #1e1e1e;
+              color: #4ade80;
+              border: 1px solid #4ade80;
+            "
+            onclick="saveCustom()"
+          >
+            Save date
+          </button>
+        </div>
+        <div class="custom-stats" id="custom-stats" style="display: none"></div>
+      </div>
+    </div>
+
+    <script>
+      let savedEntries = JSON.parse(
+        localStorage.getItem("custom_entries") || "[]",
+      );
+      let mode = "normal";
+      let customStart = null,
+        customEnd = null,
+        customName = "";
+
+      function pad(n) {
+        return String(n).padStart(2, "0");
+      }
+      function fmt(dt) {
+        return `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())} ${pad(dt.getHours())}:${pad(dt.getMinutes())}:${pad(dt.getSeconds())}`;
+      }
+      function secToHMS(s) {
+        s = Math.max(0, Math.floor(s));
+        const h = Math.floor(s / 3600),
+          m = Math.floor((s % 3600) / 60),
+          sc = s % 60;
+        return `${pad(h)}:${pad(m)}:${pad(sc)}`;
+      }
+
+      function workingDays(ms) {
+        const inclSat = document.getElementById("sat-toggle").checked;
+        const ratio = inclSat ? 6 / 7 : 5 / 7;
+        return Math.round((Math.max(0, ms) / 86400000) * ratio);
+      }
+
+      function saveEntries() {
+        try {
+          localStorage.setItem("custom_entries", JSON.stringify(savedEntries));
+        } catch (e) {}
+      }
+
+      function buildHolidays() {
+        const wrap = document.getElementById("holidays");
+        wrap.innerHTML = "";
+        savedEntries.forEach((h, i) => {
+          const pill = document.createElement("div");
+          pill.style.cssText = "display:flex;align-items:center;gap:4px";
+          const b = document.createElement("button");
+          b.className = "holiday-btn";
+          b.textContent = h.name;
+          b.onclick = () => {
+            document.getElementById("name-input").value = h.name;
+            document.getElementById("start-input").value = h.start;
+            document.getElementById("end-input").value = h.end;
+          };
+          const del = document.createElement("button");
+          del.textContent = "×";
+          del.style.cssText =
+            "background:none;border:none;color:#555;cursor:pointer;font-size:1rem;line-height:1;padding:0 2px";
+          del.onclick = () => {
+            savedEntries.splice(i, 1);
+            saveEntries();
+            buildHolidays();
+          };
+          pill.appendChild(b);
+          pill.appendChild(del);
+          wrap.appendChild(pill);
+        });
+        const hint = document.createElement("span");
+        hint.style.cssText = "font-size:0.72rem;color:#444;align-self:center";
+        hint.textContent = savedEntries.length
+          ? "saved dates"
+          : "No saved dates yet";
+        wrap.appendChild(hint);
+      }
+
+      function setMode(m) {
+        mode = m;
+        document
+          .getElementById("btn-normal")
+          .classList.toggle("active", m === "normal");
+        document
+          .getElementById("btn-custom")
+          .classList.toggle("active", m === "custom");
+        document.getElementById("custom-panel").style.display =
+          m === "custom" ? "block" : "none";
+        if (m === "custom") buildHolidays();
+        tick();
+      }
+
+      function applyCustom() {
+        const sv = document.getElementById("start-input").value;
+        const ev = document.getElementById("end-input").value;
+        if (!sv || !ev) {
+          alert("Please set both start and end dates.");
+          return;
+        }
+        customStart = new Date(sv + "T00:00:00");
+        customEnd = new Date(ev + "T23:59:59");
+        if (customEnd <= customStart) {
+          alert("End date must be after start date.");
+          return;
+        }
+        customName = document.getElementById("name-input").value.trim() || sv;
+        document.getElementById("mode-label").textContent =
+          customName.toUpperCase() + " PROGRESS TRACKER";
+        tick();
+      }
+
+      function saveCustom() {
+        const sv = document.getElementById("start-input").value;
+        const ev = document.getElementById("end-input").value;
+        const name =
+          document.getElementById("name-input").value.trim() || "Unnamed";
+        if (!sv || !ev) {
+          alert("Please set both start and end dates.");
+          return;
+        }
+        if (new Date(ev + "T23:59:59") <= new Date(sv + "T00:00:00")) {
+          alert("End date must be after start date.");
+          return;
+        }
+        savedEntries.push({ name, start: sv, end: ev });
+        saveEntries();
+        buildHolidays();
+        applyCustom();
+      }
+
+      function tick() {
+        const now = new Date();
+        document.getElementById("clock").textContent = "TODAY: " + fmt(now);
+
+        if (mode === "normal") {
+          const yr = now.getFullYear();
+          document.getElementById("year-display").textContent = yr;
+          document.getElementById("mode-label").textContent =
+            yr + " PROGRESS TRACKER";
+          const yStart = new Date(yr, 0, 1),
+            yEnd = new Date(yr + 1, 0, 1);
+          const pct = Math.min(
+            100,
+            Math.max(0, ((now - yStart) / (yEnd - yStart)) * 100),
+          );
+          const remaining = Math.max(0, (yEnd - now) / 1000);
+          const remainDays = Math.ceil((yEnd - now) / 86400000);
+          document.getElementById("progress-bar").style.width =
+            pct.toFixed(4) + "%";
+          document.getElementById("pct-label").textContent =
+            pct.toFixed(2) + "%";
+          document.getElementById("stats-box").innerHTML =
+            `<b style="color:#4ade80">${pct.toFixed(2)}%</b> of ${yr} has passed: Only <b style="color:#fff">${remainDays.toLocaleString()}</b> days remaining, or <b style="color:#fff">${secToHMS(remaining)}</b> left<br>
+       Equivalent to <b style="color:#fff">${(remainDays / 7).toFixed(1)}</b> weeks, or <b style="color:#fff">${workingDays(yEnd - now).toLocaleString()}</b> working days`;
+          document.getElementById("custom-stats").style.display = "none";
+        } else if (mode === "custom" && customStart && customEnd) {
+          document.getElementById("year-display").textContent = "";
+          const total = customEnd - customStart,
+            elapsed = now - customStart;
+          const pct = Math.min(100, Math.max(0, (elapsed / total) * 100));
+          const remaining = Math.max(0, (customEnd - now) / 1000);
+          const remainDays = Math.ceil((customEnd - now) / 86400000);
+          document.getElementById("progress-bar").style.width =
+            pct.toFixed(4) + "%";
+          document.getElementById("pct-label").textContent =
+            pct.toFixed(2) + "%";
+          document.getElementById("stats-box").innerHTML =
+            `<b style="color:#4ade80">${pct.toFixed(2)}%</b> of this period has passed: Only <b style="color:#fff">${Math.max(0, remainDays).toLocaleString()}</b> days remaining, or <b style="color:#fff">${secToHMS(remaining)}</b> left<br>
+       Equivalent to <b style="color:#fff">${(Math.max(0, remainDays) / 7).toFixed(1)}</b> weeks, or <b style="color:#fff">${workingDays(customEnd - now).toLocaleString()}</b> working days`;
+          const label = `${customStart.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })} → ${customEnd.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`;
+          const cs = document.getElementById("custom-stats");
+          cs.style.display = "block";
+          cs.innerHTML = `Range: <span>${label}</span>`;
+        }
+      }
+
+      tick();
+      setInterval(tick, 1000);
+    </script>
+  </body>
+</html>
